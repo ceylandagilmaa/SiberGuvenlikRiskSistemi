@@ -1,5 +1,6 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using DevExpress.XtraEditors;
+using DevExpress.XtraEditors.DXErrorProvider;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
 using DevExpress.XtraPrinting;
@@ -40,6 +41,8 @@ public class RiskYonetimKontrol : XtraUserControl
 
     private List<RiskKaydi> _mevcutRiskler = new();
     private int? _seciliRiskId;
+    private readonly RiskMatrisiKontrol _matris = new();
+    private readonly DXValidationProvider _dogrulama = new();
 
     private sealed class RiskSatirModel
     {
@@ -104,9 +107,25 @@ public class RiskYonetimKontrol : XtraUserControl
         _gridRiskler.MainView = _viewRiskler;
         _gridRiskler.ViewCollection.Add(_viewRiskler);
         ThemeHelper.GridGorunumuStandartlastir(_viewRiskler);
+        _viewRiskler.OptionsFind.AlwaysVisible = true;
         _viewRiskler.FocusedRowChanged += (_, _) => SeciliSatiriFormaYukle();
         solGrup.Controls.Add(_gridRiskler);
-        anaLayout.Controls.Add(solGrup, 0, 1);
+        var solPanel = new Panel { Dock = DockStyle.Fill };
+        solPanel.Controls.Add(solGrup);
+        var matrisGrup = new GroupControl
+        {
+            Text = "Risk Matrisi (Olasılık x Etki) - hücreye tıklayarak filtreleyin",
+            Dock = DockStyle.Top,
+            Height = 270
+        };
+        _matris.Dock = DockStyle.Fill;
+        matrisGrup.Controls.Add(_matris);
+        solPanel.Controls.Add(matrisGrup);
+        _matris.HucreSecildi += (o, e) =>
+        {
+            _viewRiskler.ActiveFilterString = o == 0 ? string.Empty : $"[Olasilik] = {o} AND [Etki] = {e}";
+        };
+        anaLayout.Controls.Add(solPanel, 0, 1);
 
         // Sağ: Detay & CRUD formu
         var sagGrup = new GroupControl { Text = "Risk Ekle / Güncelle", Dock = DockStyle.Fill };
@@ -220,6 +239,13 @@ public class RiskYonetimKontrol : XtraUserControl
         anaLayout.Controls.Add(sagGrup, 1, 1);
 
         Controls.Add(anaLayout);
+
+        _dogrulama.SetValidationRule(_lkpVarlik,
+            new ConditionValidationRule("Lütfen bir varlık seçin.", ConditionOperator.IsNotBlank) { ErrorType = ErrorType.Critical });
+        _dogrulama.SetValidationRule(_lkpKategori,
+            new ConditionValidationRule("Lütfen bir kategori seçin.", ConditionOperator.IsNotBlank) { ErrorType = ErrorType.Critical });
+        _dogrulama.SetValidationRule(_txtBaslik,
+            new ConditionValidationRule("Risk başlığı boş bırakılamaz.", ConditionOperator.IsNotBlank) { ErrorType = ErrorType.Critical });
         CanliSkoruGuncelle();
     }
 
@@ -250,6 +276,7 @@ public class RiskYonetimKontrol : XtraUserControl
 
             _gridRiskler.ForceInitialize();
             KosulluBicimlendirmeUygula();
+            _matris.Guncelle(_mevcutRiskler.Select(r => (r.Olasilik, r.Etki)));
         }
         catch (Exception ex)
         {
@@ -342,6 +369,7 @@ public class RiskYonetimKontrol : XtraUserControl
     {
         try
         {
+            if (!_dogrulama.Validate()) return;
             var yeni = FormdanModelOlustur();
             await _servisi.RiskEkleAsync(yeni);
             await VerileriYukleAsync();
@@ -368,6 +396,7 @@ public class RiskYonetimKontrol : XtraUserControl
             if (mevcut is null)
                 return;
 
+            if (!_dogrulama.Validate()) return;
             var guncel = FormdanModelOlustur(new RiskKaydi { Id = mevcut.Id, OlusturmaTarihi = mevcut.OlusturmaTarihi });
             await _servisi.RiskGuncelleAsync(guncel);
             await VerileriYukleAsync();
@@ -463,3 +492,4 @@ public class RiskYonetimKontrol : XtraUserControl
         }
     }
 }
+
