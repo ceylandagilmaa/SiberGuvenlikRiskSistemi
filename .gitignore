@@ -1,0 +1,20 @@
+# Visual Studio / .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+
+# Yerel veritabanı dosyaları
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# Gizli anahtarlar ve yerel yapılandırmalar (Repoya YÜKLENMEZ)
+appsettings.local.json
+.env
+*.secrets.json
