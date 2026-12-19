@@ -18,3 +18,5 @@ TestResults/
 appsettings.local.json
 .env
 *.secrets.json
+
+*.bak
