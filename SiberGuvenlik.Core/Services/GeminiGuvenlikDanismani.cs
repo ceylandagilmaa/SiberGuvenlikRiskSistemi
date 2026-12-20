@@ -1,4 +1,4 @@
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using SiberGuvenlik.Core.Interfaces;
@@ -17,6 +17,37 @@ public class GeminiGuvenlikDanismani : IYZGuvenlikDanismani
     };
 
     private const string VarsayilanModel = "gemini-2.5-flash";
+
+    public async Task<(bool Basarili, string Mesaj)> BaglantiTestEtAsync(string? apiAnahtari = null)
+    {
+        string? apiKey = CozumleApiAnahtari(apiAnahtari);
+        if (string.IsNullOrWhiteSpace(apiKey))
+            return (false, "API anahtarı bulunamadı. Anahtar girmeden yerel C# öneri motoru çalışır.");
+
+        try
+        {
+            string url = $"https://generativelanguage.googleapis.com/v1beta/models/{VarsayilanModel}:generateContent?key={Uri.EscapeDataString(apiKey)}";
+            var payload = new
+            {
+                contents = new[]
+                {
+                    new { parts = new[] { new { text = "Sadece 'Bağlantı başarılı' yaz." } } }
+                }
+            };
+
+            using var response = await Http.PostAsJsonAsync(url, payload);
+            string body = await response.Content.ReadAsStringAsync();
+
+            if (response.IsSuccessStatusCode)
+                return (true, $"Canlı Gemini API ({VarsayilanModel}) bağlantısı başarılı!");
+
+            return (false, $"Gemini API HTTP {(int)response.StatusCode} hatası döndürdü: {body}");
+        }
+        catch (Exception ex)
+        {
+            return (false, $"Bağlantı testi başarısız: {ex.Message}");
+        }
+    }
 
     public async Task<string> RiskTavsiyesiUretAsync(string baslik, string baglamMetni, string? apiAnahtari = null)
     {
@@ -167,3 +198,5 @@ public class GeminiGuvenlikDanismani : IYZGuvenlikDanismani
         return sb.ToString();
     }
 }
+
+

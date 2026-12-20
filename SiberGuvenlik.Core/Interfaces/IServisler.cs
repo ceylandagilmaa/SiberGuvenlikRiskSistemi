@@ -31,6 +31,7 @@ public interface IFarkindalikTestServisi
 
 public interface IYZGuvenlikDanismani
 {
+    Task<(bool Basarili, string Mesaj)> BaglantiTestEtAsync(string? apiAnahtari = null);
     Task<string> RiskTavsiyesiUretAsync(string baslik, string baglamMetni, string? apiAnahtari = null);
     Task<string> SerbestSoruYanitlaAsync(string soru, string? apiAnahtari = null);
 }
