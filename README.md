@@ -1,4 +1,4 @@
-# Siber Güvenlik Analizi ve Risk Farkındalığı Sistemi
+﻿# Siber Güvenlik Analizi ve Risk Farkındalığı Sistemi
 
 Nesne Tabanlı Programlama (2. Sınıf) dönem projesi kapsamında **C# (.NET 10 Windows Forms)**, **DevExpress WinForms (`26.1.5`)**, **Entity Framework Core (SQLite)** ve **Google Gemini API** kullanılarak geliştirilmiş katmanlı masaüstü uygulamasıdır.
 
@@ -122,3 +122,46 @@ dotnet run --project SiberGuvenlik.UI\SiberGuvenlik.UI.csproj
 - Varlık & Risk Yönetimi (5×5 Risk Matrisi)
 - C# Güvenlik Analiz Laboratuvarı
 - Farkındalık Testi & Yapay Zeka Danışmanı
+## Proje yapısı
+
+Uygulama üç katmandan oluşur.
+
+| Proje | Ne var | Kullanılan OOP kavramları |
+|---|---|---|
+| SiberGuvenlik.Core | Varlıklar, enum'lar, arayüzler, servisler, analiz sınıfları, özel istisna | Soyut sınıflar (BaseEntity, GuvenlikAnalizcisi), kalıtım ve çok biçimlilik, kapsülleme (1-5 doğrulaması), arayüzler (IRepository, IRiskYonetimServisi, IYZGuvenlikDanismani), koleksiyonlar, özel istisna (GuvenlikDogrulamaException) |
+| SiberGuvenlik.Data | EF Core bağlamı, veri başlatma, repository | Generic repository (EfRepository<T>), AppDbContext ilişkileri |
+| SiberGuvenlik.UI | DevExpress arayüzü | Kullanıcı kontrolleri, olay yönetimi, global hata yakalama |
+
+Arayüz veritabanına doğrudan değil, servis arayüzleri üzerinden ulaşır.
+
+## Veritabanı
+
+SQLite kullanılır. Dosya (siber_guvenlik.db) ilk çalıştırmada kendiliğinden oluşur ve örnek veriler eklenir, ayrıca bir kurulum gerekmez.
+
+Tablolar: Varlik, RiskKategorisi, RiskKaydi, AnalizGecmisi, FarkindalikTestSonucu.
+Bir varlığın birden çok risk kaydı olabilir (Varlik 1-N RiskKaydi). Bir kategoriye birden çok risk bağlanabilir (RiskKategorisi 1-N RiskKaydi).
+
+## Çalıştırma
+
+Gereksinimler: Visual Studio 2026 (.NET masaüstü geliştirme iş yükü), .NET 10 SDK, DevExpress WinForms (deneme sürümü yeterli).
+
+    git clone https://github.com/ceylandagilmaa/SiberGuvenlikRiskSistemi.git
+    cd SiberGuvenlikRiskSistemi
+    dotnet restore SiberGuvenlikRiskSistemi.sln
+    dotnet build SiberGuvenlikRiskSistemi.sln
+    dotnet run --project SiberGuvenlik.UI\SiberGuvenlik.UI.csproj
+
+Ya da SiberGuvenlikRiskSistemi.sln dosyasını Visual Studio'da açıp F5 ile çalıştırabilirsiniz.
+
+## API anahtarı
+
+Yapay zeka özelliği için Google AI Studio'dan bir Gemini API anahtarı gerekir. Anahtarı Yapay Zeka Danışmanı sayfasındaki kutuya yapıştırıp "Yerel Kaydet"e basın. Alternatif olarak GEMINI_API_KEY ortam değişkeni tanımlanabilir. Anahtar yalnızca bilgisayarınızdaki appsettings.local.json dosyasında tutulur, depoya yüklenmez. Anahtar girilmezse uygulama yerel öneri motoruyla çalışmaya devam eder.
+
+## Ekran görüntüleri
+
+![Dashboard](docs/ekran/dashboard.png)
+![Risk Yönetimi](docs/ekran/risk-yonetimi.png)
+![Analiz Laboratuvarı](docs/ekran/analiz-lab.png)
+![Farkındalık Testi](docs/ekran/farkindalik-testi.png)
+![Yapay Zeka Danışmanı](docs/ekran/yapay-zeka.png)
+
