@@ -1,49 +1,54 @@
 ﻿# Siber Güvenlik Analizi ve Risk Farkındalığı Sistemi
 
-Nesne Tabanlı Programlama (2. Sınıf) dönem projesi kapsamında **C# (.NET 10 Windows Forms)**, **DevExpress WinForms (`26.1.5`)**, **Entity Framework Core (SQLite)** ve **Google Gemini API** kullanılarak geliştirilmiş katmanlı masaüstü uygulamasıdır.
+Nesne Tabanlı Programlama (2. Sınıf) dersi dönem projesi. Varlıkları ve güvenlik risklerini kaydeden, risk skorunu hesaplayan, farkındalık testi sunan ve Google Gemini ile öneri üreten bir Windows Forms masaüstü uygulamasıdır.
 
-- **GitHub Deposu:** [ceylandagilmaa/SiberGuvenlikRiskSistemi](https://github.com/ceylandagilmaa/SiberGuvenlikRiskSistemi)
-- **Geliştirici:** *(Ad Soyad / Öğrenci Numarası buraya eklenecek)*
+- Geliştirici: Ceylan Dağılma - 250541108
+- Depo: https://github.com/ceylandagilmaa/SiberGuvenlikRiskSistemi
 
----
+## Neler yapıyor
 
-## Özellikler
+### Genel Bakış (Dashboard)
+Genel güvenlik skoru (/100), izlenen varlık sayısı, açık yüksek ve kritik risk sayısı ile ortalama farkındalık puanı kartlarla gösterilir. Risk seviyeleri halka grafikte, kategorilere göre risk sayısı sütun grafiğinde, öncelikli açık riskler renk kodlu bir tabloda listelenir.
 
-1. **Genel Bakış (Dashboard)**
-   - Canlı KPI kartları: Genel Güvenlik Skoru (`/100`), İzlenen Varlık Sayısı, Açık Yüksek/Kritik Riskler ve Ortalama Farkındalık Puanı.
-   - **DevExpress `ChartControl`:** Halka (`Doughnut`) risk seviyesi dağılım grafiği ve tam sayılı kategori sütun (`Bar`) grafiği.
-   - Renk kodlu **Öncelikli Açık Riskler** tablosu (`GridControl`).
+### Varlık ve Risk Yönetimi
+- Varlık ve risk kayıtlarında ekleme, listeleme, güncelleme ve silme.
+- Risk skoru olasılık x etki (1-5) olarak hesaplanır.
+- 5x5 risk matrisinde bir hücreye tıklayınca tablo o olasılık ve etkiye göre süzülür.
+- Zorunlu alanlar için doğrulama uyarısı, seviyeye göre renklendirme, arama paneli.
+- Liste PDF ve Excel (.xlsx) olarak dışa aktarılabilir.
 
-2. **Varlık ve Risk Yönetimi (CRUD + 5×5 Risk Matrisi)**
-   - İlişkili SQLite tabloları (`Varliklar`, `RiskKategorileri`, `RiskKayitlari`) üzerinde ekleme, güncelleme ve silme işlemleri.
-   - Etkileşimli **5×5 Olasılık × Etki Risk Matrisi (`RiskMatrisiKontrol`)**: Matris hücrelerine tıklayarak tablodaki riskleri anlık filtreleme.
-   - **DevExpress `DXValidationProvider`** ile zorunlu alan doğrulaması, `GridFormatRule` ile seviye renklendirmesi, **PDF** ve **Excel (`.xlsx`)** dışa aktarma.
+### Güvenlik Analiz Laboratuvarı
+- Parola analizi: karakter çeşitliliğinden entropi (L x log2(N)) hesaplar, yaygın ve klavye dizisi parolaları kontrol eder, tahmini kırılma süresini gösterir. Veritabanına ham parola yazılmaz, yalnızca maskelenmiş özet kaydedilir.
+- Oltalama ön analizi: şüpheli adres, IP ile verilen bağlantı, kısaltılmış bağlantı, Punycode (xn--) ve aciliyet kalıplarını Regex ve kurallarla tespit eder.
+- Sistem öz-değerlendirme: 8 temel güvenlik kontrolüne göre uyumluluk puanı ve öneri listesi üretir.
 
-3. **C# Güvenlik Analiz Laboratuvarı**
-   - **Parola Entropi Analizi (`ParolaGuvenlikAnalizcisi`):** Karakter çeşitliliği, `L × log2(N)` entropi bit hesabı, klavye/yaygın parola kontrolü ve tahmini kırılma süresi. *(Veritabanına asla ham parola değil, yalnızca maskelenmiş özet kaydedilir.)*
-   - **Oltalama / Phishing Ön Analizi (`OltalamaAnalizcisi`):** Şüpheli URL, ham IP bağlantısı, link kısaltma servisi, Punycode (`xn--`) ve aciliyet kalıplarını Regex/kural motoruyla tespit eder.
-   - **Sistem Öz-Değerlendirme (`SistemDurumAnalizcisi`):** 8 temel güvenlik kontrolüne göre uyumluluk puanı ve öneri listesi üretir.
+### Farkındalık Testi
+8 senaryolu test. Her cevaptan sonra açıklama gösterilir, sonuç puan ve rozet olarak kaydedilir.
 
-4. **Farkındalık Testi (Quiz)**
-   - 8 gerçekçi siber güvenlik senaryosu (`FarkindalikTestServisi`), anlık açıklama geri bildirimi, puanlama ve rozet (*Siber Kalkan Uzmanı*, *Bilinçli Kullanıcı* vb.) kaydı.
+### Yapay Zeka Danışmanı
+Kayıtlı riskler için çözüm planı üretir, açık riskleri önceliklendirir ve serbest güvenlik sorularını yanıtlar. Google Gemini API'si (gemini-2.5-flash) HttpClient ile çağrılır. API anahtarı yoksa ya da bağlantı kurulamazsa uygulama çökmez, yerel kural tabanlı öneri motoru devreye girer. "Bağlantıyı Test Et" düğmesiyle anahtar denenebilir.
 
-5. **Yapay Zeka Güvenlik Danışmanı (`GeminiGuvenlikDanismani`)**
-   - `HttpClient` ile **Google Gemini API (`gemini-2.5-flash`)** üzerinden kayıtlı riskler için çözüm planı üretme, açık risk envanterini önceliklendirme ve serbest güvenlik sorularını yanıtlama.
-   - **Bağlantıyı Test Et** butonu ve API anahtarı olmadan çalışan yerel C# kural tabanlı yedek öneri motoru.
+## Teknolojiler
 
----
+- C# ve .NET 10 (Windows Forms)
+- DevExpress WinForms 26.1
+- Entity Framework Core ve SQLite
+- Google Gemini API
+- Visual Studio 2026, GitHub
 
-## Katmanlı Mimari ve OOP Kavramları
+## Mimari ve OOP kavramları
 
-| Katman / Proje | Sorumluluk | Kullanılan OOP Kavramları |
-| :--- | :--- | :--- |
-| **`SiberGuvenlik.Core`** | Varlıklar, enum'lar, arayüzler, özel istisna ve analiz motorları | Soyut sınıflar (`BaseEntity`, `GuvenlikAnalizcisi`), kalıtım ve çok biçimlilik (`override AnalizEt`), kapsülleme (`RiskKaydi` 1–5 doğrulaması), arayüzler (`IRepository<T>`, `IRiskYonetimServisi`, `IFarkindalikTestServisi`, `IYZGuvenlikDanismani`), koleksiyonlar (`List`, `Dictionary`, `HashSet`), özel istisna (`GuvenlikDogrulamaException`) |
-| **`SiberGuvenlik.Data`** | EF Core SQLite veri erişimi ve başlangıç verileri | Generic Repository (`EfRepository<T>`), `AppDbContext` ilişkileri ve `DatabaseInitializer` |
-| **`SiberGuvenlik.UI`** | DevExpress WinForms arayüzü | `XtraForm`, `AccordionControl`, `ChartControl`, `GridControl`, `XtraTabControl`, `LookUpEdit`, `SpinEdit`, `DXValidationProvider`, `SplashScreenManager`, global `try/catch` hata yakalama |
+Uygulama üç katmandan oluşur. Arayüz veritabanına doğrudan değil, servis arayüzleri üzerinden ulaşır.
 
----
+| Proje | Sorumluluk | Kullanılan OOP kavramları |
+|---|---|---|
+| SiberGuvenlik.Core | Varlıklar, enum'lar, arayüzler, servisler, analiz sınıfları, özel istisna | Soyut sınıflar (BaseEntity, GuvenlikAnalizcisi), kalıtım ve çok biçimlilik (AnalizEt metodunun override edilmesi), kapsülleme (RiskKaydi içinde 1-5 doğrulaması), arayüzler (IRepository<T>, IRiskYonetimServisi, IFarkindalikTestServisi, IYZGuvenlikDanismani), koleksiyonlar (List, Dictionary, HashSet), özel istisna (GuvenlikDogrulamaException) |
+| SiberGuvenlik.Data | EF Core veri erişimi, başlangıç verileri | Generic repository (EfRepository<T>), AppDbContext ilişkileri, DatabaseInitializer |
+| SiberGuvenlik.UI | DevExpress arayüzü | Kullanıcı kontrolleri, olay yönetimi, DXValidationProvider, SplashScreenManager, global try/catch hata yakalama |
 
-## Veritabanı Tasarımı (SQLite + EF Core)
+## Veritabanı
+
+SQLite kullanılır. Dosya (siber_guvenlik.db) ilk çalıştırmada kendiliğinden oluşur ve örnek veriler eklenir, ayrıca bir kurulum gerekmez.
 
 ```mermaid
 erDiagram
@@ -93,16 +98,10 @@ erDiagram
     }
 ```
 
----
+## Kurulum ve çalıştırma
 
-## Kurulum ve Çalıştırma
+Gereksinimler: Visual Studio 2026 (.NET masaüstü geliştirme iş yükü), .NET 10 SDK, DevExpress WinForms 26.1 (deneme sürümü yeterli).
 
-### Gereksinimler
-- **Visual Studio 2026** (`.NET Masaüstü Geliştirme` iş yükü ile)
-- **.NET 10 SDK** (Windows Forms desteği)
-- **DevExpress `26.1.5`** (`DevExpress.Win.Design` NuGet paketi)
-
-### Terminalden Çalıştırma
 ```powershell
 git clone https://github.com/ceylandagilmaa/SiberGuvenlikRiskSistemi.git
 cd SiberGuvenlikRiskSistemi
@@ -111,57 +110,10 @@ dotnet build SiberGuvenlikRiskSistemi.sln
 dotnet run --project SiberGuvenlik.UI\SiberGuvenlik.UI.csproj
 ```
 
-> **Güvenlik Notu:** Uygulama ilk çalıştırmada `siber_guvenlik.db` dosyasını otomatik oluşturur ve örnek varlık/risk verilerini ekler. Canlı yapay zeka için **Yapay Zeka Danışmanı** sekmesinden girdiğiniz Gemini API anahtarı `appsettings.local.json` içinde yalnızca yerelde saklanır (`.gitignore` ile korunur, GitHub'a yüklenmez).
-
----
-
-## Ekran Görüntüleri
-
-*(Teslim öncesinde `docs/screenshots/` klasörüne ekleyeceğiniz ekran görüntülerini buraya bağlayabilirsiniz.)*
-- Genel Bakış (Dashboard)
-- Varlık & Risk Yönetimi (5×5 Risk Matrisi)
-- C# Güvenlik Analiz Laboratuvarı
-- Farkındalık Testi & Yapay Zeka Danışmanı
-## Proje yapısı
-
-Uygulama üç katmandan oluşur.
-
-| Proje | Ne var | Kullanılan OOP kavramları |
-|---|---|---|
-| SiberGuvenlik.Core | Varlıklar, enum'lar, arayüzler, servisler, analiz sınıfları, özel istisna | Soyut sınıflar (BaseEntity, GuvenlikAnalizcisi), kalıtım ve çok biçimlilik, kapsülleme (1-5 doğrulaması), arayüzler (IRepository, IRiskYonetimServisi, IYZGuvenlikDanismani), koleksiyonlar, özel istisna (GuvenlikDogrulamaException) |
-| SiberGuvenlik.Data | EF Core bağlamı, veri başlatma, repository | Generic repository (EfRepository<T>), AppDbContext ilişkileri |
-| SiberGuvenlik.UI | DevExpress arayüzü | Kullanıcı kontrolleri, olay yönetimi, global hata yakalama |
-
-Arayüz veritabanına doğrudan değil, servis arayüzleri üzerinden ulaşır.
-
-## Veritabanı
-
-SQLite kullanılır. Dosya (siber_guvenlik.db) ilk çalıştırmada kendiliğinden oluşur ve örnek veriler eklenir, ayrıca bir kurulum gerekmez.
-
-Tablolar: Varlik, RiskKategorisi, RiskKaydi, AnalizGecmisi, FarkindalikTestSonucu.
-Bir varlığın birden çok risk kaydı olabilir (Varlik 1-N RiskKaydi). Bir kategoriye birden çok risk bağlanabilir (RiskKategorisi 1-N RiskKaydi).
-
-## Çalıştırma
-
-Gereksinimler: Visual Studio 2026 (.NET masaüstü geliştirme iş yükü), .NET 10 SDK, DevExpress WinForms (deneme sürümü yeterli).
-
-    git clone https://github.com/ceylandagilmaa/SiberGuvenlikRiskSistemi.git
-    cd SiberGuvenlikRiskSistemi
-    dotnet restore SiberGuvenlikRiskSistemi.sln
-    dotnet build SiberGuvenlikRiskSistemi.sln
-    dotnet run --project SiberGuvenlik.UI\SiberGuvenlik.UI.csproj
-
 Ya da SiberGuvenlikRiskSistemi.sln dosyasını Visual Studio'da açıp F5 ile çalıştırabilirsiniz.
 
 ## API anahtarı
 
-Yapay zeka özelliği için Google AI Studio'dan bir Gemini API anahtarı gerekir. Anahtarı Yapay Zeka Danışmanı sayfasındaki kutuya yapıştırıp "Yerel Kaydet"e basın. Alternatif olarak GEMINI_API_KEY ortam değişkeni tanımlanabilir. Anahtar yalnızca bilgisayarınızdaki appsettings.local.json dosyasında tutulur, depoya yüklenmez. Anahtar girilmezse uygulama yerel öneri motoruyla çalışmaya devam eder.
+Yapay zeka özelliği için Google AI Studio'dan bir Gemini API anahtarı gerekir. Anahtarı Yapay Zeka Danışmanı sayfasındaki kutuya yapıştırıp "Yerel Kaydet"e basın. Alternatif olarak GEMINI_API_KEY ortam değişkeni tanımlanabilir. Anahtar yalnızca bilgisayarda appsettings.local.json dosyasında tutulur, depoya yüklenmez (.gitignore ile dışarıda bırakılır). Anahtar girilmezse uygulama yerel öneri motoruyla çalışmaya devam eder.
 
-## Ekran görüntüleri
-
-![Dashboard](docs/ekran/dashboard.png)
-![Risk Yönetimi](docs/ekran/risk-yonetimi.png)
-![Analiz Laboratuvarı](docs/ekran/analiz-lab.png)
-![Farkındalık Testi](docs/ekran/farkindalik-testi.png)
-![Yapay Zeka Danışmanı](docs/ekran/yapay-zeka.png)
 
